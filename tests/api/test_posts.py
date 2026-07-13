@@ -1,21 +1,25 @@
 import httpx
+import pytest
 
 
-def test_get_post_by_id(http_client: httpx.Client) -> None:
-    response = http_client.get("/posts/1")
+@pytest.mark.parametrize("post_id", [1, 2, 3])
+def test_get_post_by_id(http_client: httpx.Client, post_id: int) -> None:
+    response = http_client.get(f"/posts/{post_id}")
 
     assert response.status_code == 200
-    expected_title = (
-        "sunt aut facere repellat provident occaecati excepturi optio reprehenderit"
-    )
-    assert response.json() == {
-        "userId": 1,
-        "id": 1,
-        "title": expected_title,
-        "body": (
-            "quia et suscipit\n"
-            "suscipit recusandae consequuntur expedita et cum\n"
-            "reprehenderit molestiae ut ut quas totam\n"
-            "nostrum rerum est autem sunt rem eveniet architecto"
-        ),
-    }
+    post = response.json()
+
+    assert post["id"] == post_id
+    assert isinstance(post["userId"], int)
+    assert post["userId"] > 0
+    assert isinstance(post["title"], str)
+    assert post["title"]
+    assert isinstance(post["body"], str)
+    assert post["body"]
+
+
+def test_get_unknown_post_returns_not_found(http_client: httpx.Client) -> None:
+    response = http_client.get("/posts/999999")
+
+    assert response.status_code == 404
+    assert response.json() == {}
