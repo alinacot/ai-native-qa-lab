@@ -23,3 +23,22 @@ def test_get_unknown_post_returns_not_found(http_client: httpx.Client) -> None:
 
     assert response.status_code == 404
     assert response.json() == {}
+
+
+def test_create_post(http_client: httpx.Client) -> None:
+    create_post_request = {
+        "title": "AI-assisted API testing",
+        "body": "Created from the ai-native-qa-lab project.",
+        "userId": 1,
+    }
+
+    response = http_client.post("/posts", json=create_post_request)
+
+    assert response.status_code == 201
+    post = response.json()
+
+    assert isinstance(post["id"], int)
+    assert post["id"] > 0
+    assert post["title"] == create_post_request["title"]
+    assert post["body"] == create_post_request["body"]
+    assert post["userId"] == create_post_request["userId"]
